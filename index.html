@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Calistenia 15m" />
-  <title>Calistenia Militar 15 Min</title>
+  <meta name="apple-mobile-web-app-title" content="Calistenia 18m" />
+  <title>Calistenia Militar 18 Min</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tone.js para bipes táticos de início, pausa e conclusão sem depender de arquivos externos -->
+  <!-- Tone.js para sinais sonoros táticos sem depender de arquivos externos -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono para cronômetro -->
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
@@ -33,9 +33,6 @@
               900: '#0f172a',
               800: '#1e293b',
               700: '#334155',
-              olive: '#65a30d',
-              amber: '#f59e0b',
-              danger: '#ef4444'
             }
           }
         }
@@ -47,53 +44,80 @@
     body {
       -webkit-tap-highlight-color: transparent;
       user-select: none;
-      background-color: #090d16;
-      color: #f8fafc;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
-    .timer-glow-work {
+
+    /* Brilhos dinâmicos por tema e fase */
+    html.dark .timer-glow-work {
       box-shadow: 0 0 35px rgba(101, 163, 13, 0.25);
     }
-    .timer-glow-rest {
+    html.dark .timer-glow-rest {
       box-shadow: 0 0 35px rgba(245, 158, 11, 0.25);
     }
+
+    html:not(.dark) .timer-glow-work {
+      box-shadow: 0 12px 35px rgba(236, 72, 153, 0.18);
+    }
+    html:not(.dark) .timer-glow-rest {
+      box-shadow: 0 12px 35px rgba(244, 63, 94, 0.16);
+    }
+
     /* Barra de rolagem discreta */
     ::-webkit-scrollbar {
       width: 4px;
     }
-    ::-webkit-scrollbar-thumb {
+    html.dark ::-webkit-scrollbar-thumb {
       background: #334155;
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #f9a8d4;
       border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between bg-tactical-950 text-slate-100 antialiased">
+<body class="min-h-screen flex flex-col justify-between bg-rose-50 dark:bg-tactical-950 text-rose-950 dark:text-slate-100 antialiased">
 
   <!-- Toast / Mensagem de feedback (substitui alert) -->
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
 
   <!-- Cabeçalho -->
-  <header class="sticky top-0 z-30 bg-tactical-950/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-lime-600/20 border border-lime-500/40 flex items-center justify-center text-lime-400">
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-tactical-950/90 backdrop-blur-md border-b border-rose-200 dark:border-slate-800 px-4 py-3 transition-colors">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-pink-500/15 dark:bg-lime-600/20 border border-pink-400/40 dark:border-lime-500/40 flex items-center justify-center text-pink-600 dark:text-lime-400 shrink-0 transition-colors">
           <!-- Ícone Escudo Tático SVG -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           </svg>
         </div>
-        <div>
-          <h1 class="text-sm font-extrabold tracking-wide uppercase text-white leading-tight">Calistenia Militar</h1>
-          <p class="text-[11px] text-slate-400 font-medium">Protocolo Tático • 15 Minutos</p>
+        <div class="truncate">
+          <h1 class="text-sm font-extrabold tracking-wide uppercase text-rose-950 dark:text-white leading-tight truncate">Calistenia Militar</h1>
+          <p class="text-[11px] text-rose-600 dark:text-slate-400 font-medium truncate">Protocolo Tático • 18 Minutos</p>
         </div>
       </div>
 
-      <!-- Indicador de Sequência (Streak) e Botão Alarme -->
-      <div class="flex items-center gap-2">
-        <div class="px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1.5" title="Dias consecutivos concluídos">
-          <span class="text-amber-400 text-xs">🔥</span>
-          <span id="streak-count" class="text-xs font-bold text-slate-200">0d</span>
+      <!-- Ações: Streak, Alternador de Tema (Claro Rosa / Dark) e Lembrete -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="px-2.5 py-1.5 rounded-xl bg-rose-100/80 dark:bg-slate-900 border border-rose-200 dark:border-slate-800 flex items-center gap-1" title="Dias consecutivos concluídos">
+          <span class="text-pink-600 dark:text-amber-400 text-xs">🔥</span>
+          <span id="streak-count" class="text-xs font-bold text-rose-900 dark:text-slate-200">0d</span>
         </div>
-        <button id="btn-open-reminder" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700 text-lime-400 transition" aria-label="Configurar Lembrete Diário">
+
+        <!-- Botão Alternar Tema Claro Rosa / Dark Original -->
+        <button id="btn-toggle-theme" class="p-2 rounded-xl bg-rose-100/80 hover:bg-rose-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 active:scale-95 border border-rose-200 dark:border-slate-700 text-pink-600 dark:text-amber-300 transition" aria-label="Alternar tema Claro Rosa e Dark" title="Alternar Tema">
+          <!-- Ícone Sol (mostrado no modo Dark para ir ao Claro Rosa) -->
+          <svg id="icon-theme-light" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <!-- Ícone Lua (mostrado no modo Claro Rosa para voltar ao Dark) -->
+          <svg id="icon-theme-dark" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+
+        <!-- Botão Lembrete Diário -->
+        <button id="btn-open-reminder" class="p-2 rounded-xl bg-rose-100/80 hover:bg-rose-200/80 dark:bg-slate-900 dark:hover:bg-slate-800 active:scale-95 border border-rose-200 dark:border-slate-700 text-pink-600 dark:text-lime-400 transition" aria-label="Configurar Lembrete Diário" title="Lembrete Diário">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
           </svg>
@@ -106,78 +130,78 @@
   <main class="flex-1 w-full max-w-lg mx-auto px-4 py-4 flex flex-col gap-4">
 
     <!-- Banner de Lembrete Ativo -->
-    <div id="reminder-banner" class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3 flex items-center justify-between gap-3">
+    <div id="reminder-banner" class="rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-rose-200 dark:border-slate-800 p-3 flex items-center justify-between gap-3 shadow-sm dark:shadow-none transition-colors">
       <div class="flex items-center gap-3">
-        <div id="reminder-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse shrink-0"></div>
+        <div id="reminder-status-dot" class="w-2.5 h-2.5 rounded-full bg-pink-500 dark:bg-amber-500 animate-pulse shrink-0"></div>
         <div>
-          <p class="text-xs font-semibold text-slate-200" id="reminder-banner-title">Lembrete diário: 07:00</p>
-          <p class="text-[11px] text-slate-400" id="reminder-banner-sub">Toque para ajustar horário ou adicionar à agenda</p>
+          <p class="text-xs font-semibold text-rose-950 dark:text-slate-200" id="reminder-banner-title">Lembrete diário: 07:00</p>
+          <p class="text-[11px] text-rose-600 dark:text-slate-400" id="reminder-banner-sub">Toque para ajustar horário ou adicionar à agenda</p>
         </div>
       </div>
-      <button id="btn-quick-reminder" class="px-3 py-1.5 rounded-xl bg-lime-600/20 hover:bg-lime-600/30 text-lime-400 border border-lime-500/30 text-xs font-bold shrink-0 active:scale-95 transition">
+      <button id="btn-quick-reminder" class="px-3 py-1.5 rounded-xl bg-pink-500/15 hover:bg-pink-500/25 dark:bg-lime-600/20 dark:hover:bg-lime-600/30 text-pink-600 dark:text-lime-400 border border-pink-300 dark:border-lime-500/30 text-xs font-bold shrink-0 active:scale-95 transition">
         Ajustar
       </button>
     </div>
 
     <!-- Card Principal do Cronômetro / Fase Atual -->
-    <section id="workout-card" class="rounded-3xl bg-slate-900 border border-slate-800 p-5 flex flex-col items-center text-center relative overflow-hidden transition-all duration-300 timer-glow-work">
-      <!-- Barra de Progresso Geral (15 min) -->
+    <section id="workout-card" class="rounded-3xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-slate-800 p-5 flex flex-col items-center text-center relative overflow-hidden transition-all duration-300 timer-glow-work">
+      <!-- Barra de Progresso Geral (18 min) -->
       <div class="w-full mb-4">
-        <div class="flex justify-between text-[11px] font-semibold text-slate-400 mb-1.5">
+        <div class="flex justify-between text-[11px] font-semibold text-rose-600 dark:text-slate-400 mb-1.5">
           <span id="round-indicator">CICLO 1 DE 3</span>
-          <span id="total-remaining">RESTAM 15:00</span>
+          <span id="total-remaining">RESTAM 18:00</span>
         </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="overall-progress-bar" class="h-full bg-lime-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        <div class="w-full h-2 bg-rose-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="overall-progress-bar" class="h-full bg-pink-500 dark:bg-lime-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Badge de Status (EXECUÇÃO / PAUSA / PRONTO) -->
-      <span id="phase-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-lime-500/15 text-lime-400 border border-lime-500/30 mb-3">
+      <span id="phase-badge" class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-pink-500/15 text-pink-600 border border-pink-300 dark:bg-lime-500/15 dark:text-lime-400 dark:border-lime-500/30 mb-3">
         PRONTO PARA INICIAR
       </span>
 
-      <!-- Ilustração Vetorial Dinâmica do Exercício -->
-      <div id="exercise-illustration" class="w-full h-44 sm:h-48 rounded-2xl bg-slate-950/90 border border-slate-800/80 flex items-center justify-center mb-3 overflow-hidden relative">
+      <!-- Ilustração Dinâmica do Exercício -->
+      <div id="exercise-illustration" class="w-full h-44 sm:h-48 rounded-2xl bg-rose-50/80 dark:bg-slate-950/90 border border-rose-200 dark:border-slate-800/80 flex items-center justify-center mb-3 overflow-hidden relative transition-colors">
         <!-- SVG injetado via JS conforme o exercício atual -->
       </div>
 
       <!-- Nome e Instrução do Exercício -->
-      <h2 id="exercise-title" class="text-xl font-extrabold text-white tracking-tight">1. Push-Ups (Flexão Militar)</h2>
-      <p id="exercise-cue" class="text-xs text-slate-400 mt-1 max-w-xs leading-relaxed">
+      <h2 id="exercise-title" class="text-xl font-extrabold text-rose-950 dark:text-white tracking-tight">1. Push-Ups (Flexão Militar)</h2>
+      <p id="exercise-cue" class="text-xs text-rose-700 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
         Mãos ligeiramente mais largas que os ombros, corpo alinhado. Meta: 10–15 reps × 3.
       </p>
 
       <!-- Display Digital do Cronômetro -->
       <div class="my-4 flex flex-col items-center">
-        <div id="timer-display" class="font-mono text-6xl sm:text-7xl font-extrabold tracking-tighter text-white tabular-nums">
+        <div id="timer-display" class="font-mono text-6xl sm:text-7xl font-extrabold tracking-tighter text-rose-950 dark:text-white tabular-nums">
           00:40
         </div>
-        <p id="next-up-text" class="text-xs font-medium text-slate-400 mt-1">
-          A seguir: <span class="text-amber-400 font-semibold">Pausa Tática (20s)</span>
+        <p id="next-up-text" class="text-xs font-medium text-rose-600 dark:text-slate-400 mt-1">
+          A seguir: <span class="text-rose-500 dark:text-amber-400 font-semibold">Pausa Tática (20s)</span>
         </p>
       </div>
 
       <!-- Controles de Execução -->
       <div class="w-full grid grid-cols-4 gap-2.5 mt-1">
-        <button id="btn-reset" class="col-span-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs flex flex-col items-center justify-center gap-1 border border-slate-700 transition" title="Reiniciar Treino">
+        <button id="btn-reset" class="col-span-1 py-3.5 rounded-2xl bg-rose-100 hover:bg-rose-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-rose-800 dark:text-slate-300 font-bold text-xs flex flex-col items-center justify-center gap-1 border border-rose-200 dark:border-slate-700 transition" title="Reiniciar Treino">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
           <span>Zerar</span>
         </button>
 
-        <button id="btn-start-pause" class="col-span-2 py-3.5 rounded-2xl bg-lime-600 hover:bg-lime-500 active:scale-95 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-lime-600/25 transition">
+        <button id="btn-start-pause" class="col-span-2 py-3.5 rounded-2xl bg-pink-600 hover:bg-pink-500 dark:bg-lime-600 dark:hover:bg-lime-500 active:scale-95 text-white dark:text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 dark:shadow-lime-600/25 transition">
           <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z"/>
           </svg>
           <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
             <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
           </svg>
-          <span id="btn-start-label">INICIAR 15 MIN</span>
+          <span id="btn-start-label">INICIAR 18 MIN</span>
         </button>
 
-        <button id="btn-skip" class="col-span-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs flex flex-col items-center justify-center gap-1 border border-slate-700 transition" title="Pular Etapa">
+        <button id="btn-skip" class="col-span-1 py-3.5 rounded-2xl bg-rose-100 hover:bg-rose-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-rose-800 dark:text-slate-300 font-bold text-xs flex flex-col items-center justify-center gap-1 border border-rose-200 dark:border-slate-700 transition" title="Pular Etapa">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
           </svg>
@@ -186,11 +210,11 @@
       </div>
     </section>
 
-    <!-- Cronograma Completo dos 15 Minutos -->
-    <section class="rounded-3xl bg-slate-900 border border-slate-800 p-4">
+    <!-- Cronograma Completo dos 18 Minutos -->
+    <section class="rounded-3xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-slate-800 p-4 shadow-sm dark:shadow-none transition-colors">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Estrutura da Rotina (15:00)</h3>
-        <span class="text-[11px] font-semibold text-lime-400 bg-lime-500/10 px-2.5 py-0.5 rounded-full">3 Ciclos × 5 Min</span>
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-900 dark:text-slate-300">Estrutura da Rotina (18:00)</h3>
+        <span class="text-[11px] font-semibold text-pink-600 dark:text-lime-400 bg-pink-500/10 dark:bg-lime-500/10 px-2.5 py-0.5 rounded-full">3 Ciclos × 6 Min</span>
       </div>
 
       <div id="timeline-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto pr-1">
@@ -199,28 +223,28 @@
     </section>
 
     <!-- Dica de Instalação no Celular -->
-    <section id="install-guide-card" class="rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3.5 text-xs text-slate-400 flex items-start gap-3">
-      <div class="p-2 rounded-xl bg-slate-800 text-amber-400 shrink-0 mt-0.5">
+    <section id="install-guide-card" class="rounded-2xl bg-white/80 dark:bg-slate-900/60 border border-rose-200/80 dark:border-slate-800/80 p-3.5 text-xs text-rose-700 dark:text-slate-400 flex items-start gap-3 transition-colors">
+      <div class="p-2 rounded-xl bg-rose-100 dark:bg-slate-800 text-pink-600 dark:text-amber-400 shrink-0 mt-0.5">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
         </svg>
       </div>
       <div>
-        <p class="font-bold text-slate-200 mb-0.5">Usar como App fora do Gemini:</p>
-        <p class="leading-relaxed">Abra este arquivo no navegador do celular (<strong class="text-slate-300">Chrome</strong> no Android ou <strong class="text-slate-300">Safari</strong> no iPhone) e toque em <strong class="text-lime-400">"Adicionar à tela inicial"</strong> para ter ícone próprio e funcionar offline.</p>
+        <p class="font-bold text-rose-950 dark:text-slate-200 mb-0.5">Usar como App fora do Gemini:</p>
+        <p class="leading-relaxed">Abra este arquivo no navegador do celular (<strong class="text-rose-900 dark:text-slate-300">Chrome</strong> no Android ou <strong class="text-rose-900 dark:text-slate-300">Safari</strong> no iPhone) e toque em <strong class="text-pink-600 dark:text-lime-400">"Adicionar à tela inicial"</strong> para ter ícone próprio e funcionar offline.</p>
       </div>
     </section>
   </main>
 
   <!-- Modal de Configuração de Lembrete Diário -->
-  <div id="reminder-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl animate-fade-in">
+  <div id="reminder-modal" class="fixed inset-0 z-50 bg-rose-950/60 dark:bg-black/80 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-slate-700 p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-lime-500"></span>
-          <h3 class="text-base font-extrabold text-white">Lembrete Diário (15 Min)</h3>
+          <span class="w-2.5 h-2.5 rounded-full bg-pink-500 dark:bg-lime-500"></span>
+          <h3 class="text-base font-extrabold text-rose-950 dark:text-white">Lembrete Diário (18 Min)</h3>
         </div>
-        <button id="btn-close-modal" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+        <button id="btn-close-modal" class="p-2 rounded-xl bg-rose-100 dark:bg-slate-800 text-rose-700 dark:text-slate-400 hover:text-rose-950 dark:hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
           </svg>
@@ -229,28 +253,28 @@
 
       <div class="flex flex-col gap-4">
         <!-- Seletor de Horário -->
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+        <div class="bg-rose-50 dark:bg-slate-950 border border-rose-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between">
           <div>
-            <label for="reminder-time-input" class="block text-xs font-bold text-slate-300">Horário do Treino</label>
-            <span class="text-[11px] text-slate-500">Aviso diário recorrente</span>
+            <label for="reminder-time-input" class="block text-xs font-bold text-rose-900 dark:text-slate-300">Horário do Treino</label>
+            <span class="text-[11px] text-rose-500 dark:text-slate-500">Aviso diário recorrente</span>
           </div>
-          <input type="time" id="reminder-time-input" value="07:00" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-lg font-mono font-bold text-lime-400 focus:outline-none focus:border-lime-500" />
+          <input type="time" id="reminder-time-input" value="07:00" class="bg-white dark:bg-slate-900 border border-rose-300 dark:border-slate-700 rounded-xl px-3 py-2 text-lg font-mono font-bold text-pink-600 dark:text-lime-400 focus:outline-none focus:border-pink-500 dark:focus:border-lime-500" />
         </div>
 
         <!-- Botão Ativar Notificações do Navegador/App -->
-        <button id="btn-enable-notif" class="w-full py-3.5 px-4 rounded-2xl bg-lime-600 hover:bg-lime-500 active:scale-95 text-slate-950 font-extrabold text-xs uppercase tracking-wide flex items-center justify-center gap-2 transition">
+        <button id="btn-enable-notif" class="w-full py-3.5 px-4 rounded-2xl bg-pink-600 hover:bg-pink-500 dark:bg-lime-600 dark:hover:bg-lime-500 active:scale-95 text-white dark:text-slate-950 font-extrabold text-xs uppercase tracking-wide flex items-center justify-center gap-2 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
           </svg>
           <span>Salvar & Ativar Notificação</span>
         </button>
 
-        <!-- Botão Garantido para Sistema Nativo (Arquivo .ICS para Alarme/Calendário do Android e iOS) -->
-        <div class="border-t border-slate-800 pt-3">
-          <p class="text-[11px] text-slate-400 mb-2 leading-relaxed">
-            <strong class="text-slate-200">Garantia 100% mesmo com o App fechado:</strong> Baixe o alerta recorrente para o Calendário nativo do seu celular (toca alarme todo dia no horário escolhido).
+        <!-- Botão Garantido para Sistema Nativo (.ICS) -->
+        <div class="border-t border-rose-200 dark:border-slate-800 pt-3">
+          <p class="text-[11px] text-rose-700 dark:text-slate-400 mb-2 leading-relaxed">
+            <strong class="text-rose-950 dark:text-slate-200">Garantia 100% mesmo com o App fechado:</strong> Baixe o alerta recorrente para o Calendário nativo do seu celular (toca alarme todo dia no horário escolhido).
           </p>
-          <button id="btn-download-ics" class="w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-amber-400 font-bold text-xs flex items-center justify-center gap-2 transition">
+          <button id="btn-download-ics" class="w-full py-3 px-4 rounded-2xl bg-rose-100 hover:bg-rose-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 border border-rose-200 dark:border-slate-700 text-pink-700 dark:text-amber-400 font-bold text-xs flex items-center justify-center gap-2 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
             </svg>
@@ -263,10 +287,15 @@
 
   <script>
     /**
-     * CONFIGURAÇÃO DA ROTINA MILITAR DE 15 MINUTOS (900 SEGUNDOS)
-     * Baseada no pôster "Military Calisthenics Full Body Workout":
-     * 3 Ciclos completos dos 5 exercícios selecionados (#1 Push-Ups, #8 Air Squats, #9 Burpees, #4 Plank Hold, #20 Sit-Ups).
-     * Cada bloco tem 40s de execução + 20s de pausa tática = 1 minuto por estação (15 min totais).
+     * CONFIGURAÇÃO DA ROTINA MILITAR DE 18 MINUTOS (1.080 SEGUNDOS)
+     * 3 Ciclos completos dos 6 exercícios:
+     * 1. Push-Ups (Flexão Militar)
+     * 2. Barra Fixa / Remada Australiana
+     * 3. Air Squats (Agachamento)
+     * 4. Burpees (Flexão + Salto)
+     * 5. Plank Hold (Prancha Isométrica)
+     * 6. Sit-Ups (Abdominal Completo)
+     * Cada bloco: 40s de execução + 20s de pausa tática = 1 min por estação (18 min totais).
      */
     const EXERCISES = [
       {
@@ -275,131 +304,171 @@
         name: '1. Push-Ups (Flexão Militar)',
         cue: 'Mãos ligeiramente mais largas que os ombros. Corpo reto, desça o peito e empurre firme (10–15 reps).',
         svg: `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
-                <rect width="320" height="150" fill="#090d16"/>
-                <line x1="25" y1="125" x2="295" y2="125" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-                <!-- Badge Referência Pôster -->
-                <rect x="14" y="12" width="88" height="20" rx="4" fill="#3f4d27"/>
-                <text x="58" y="25" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">#1 PUSH-UPS</text>
-                <text x="295" y="25" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end" font-family="sans-serif">10–15 REPS × 3</text>
-                <!-- Figura Militar (Camiseta Verde Oliva + Short Preto) -->
-                <!-- Tênis e Pernas -->
-                <path d="M55 122 L68 118 L125 98" stroke="#1e293b" stroke-width="11" stroke-linecap="round" fill="none"/>
-                <ellipse cx="56" cy="121" rx="8" ry="4" fill="#cbd5e1"/>
-                <!-- Tronco Camiseta Oliva -->
-                <path d="M122 98 L192 74" stroke="#4d5d30" stroke-width="17" stroke-linecap="round" fill="none"/>
-                <!-- Braços estendidos apoiados no solo -->
-                <path d="M186 78 L192 121 L202 122" stroke="#d6a37a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <!-- Cabeça -->
-                <circle cx="206" cy="68" r="10" fill="#d6a37a"/>
-                <path d="M198 64 Q206 55 215 64" stroke="#1e293b" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <!-- Setas de execução -->
-                <path d="M155 52 L155 72 M150 67 L155 72 L160 67" stroke="#84cc16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <rect width="320" height="150" fill="#1e242b"/>
+                <line x1="20" y1="128" x2="300" y2="128" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                <rect x="12" y="10" width="94" height="22" rx="6" fill="#3f4d27" stroke="#65a30d" stroke-width="1"/>
+                <text x="59" y="25.5" fill="#f8fafc" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">#1 PUSH-UPS</text>
+                <text x="300" y="25" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">10–15 REPS × 3</text>
+                <!-- Fase 1 (Esquerda): Posição Alta com contorno azul -->
+                <path d="M35 123 L78 103" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+                <path d="M35 123 L78 103" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M76 103 L118 82" stroke="#26303f" stroke-width="14" stroke-linecap="round"/>
+                <path d="M76 103 L118 82" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M116 84 L116 124" stroke="#e2a578" stroke-width="7.5" stroke-linecap="round"/>
+                <circle cx="130" cy="73" r="8.5" fill="#e2a578"/>
+                <path d="M144 82 L144 106 M139 100 L144 106 L149 100" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Fase 2 (Direita): Posição Baixa com contorno verde -->
+                <path d="M172 123 L222 115" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+                <path d="M172 123 L222 115" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M220 115 L268 107" stroke="#26303f" stroke-width="14" stroke-linecap="round"/>
+                <path d="M220 115 L268 107" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M262 109 L254 118 L266 124" stroke="#e2a578" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <circle cx="282" cy="103" r="8.5" fill="#e2a578"/>
+                <path d="M236 92 L256 85 M249 82 L256 85 L252 91" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>`
+      },
+      {
+        id: 'pullups',
+        badgeRef: '#6 BARRA / REMADA',
+        name: '2. Barra Fixa / Remada',
+        cue: 'Pegada firme na largura dos ombros, puxe o peito/queixo até a linha da barra sem balançar (6–12 reps).',
+        svg: `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
+                <rect width="320" height="150" fill="#1e242b"/>
+                <rect x="12" y="10" width="110" height="22" rx="6" fill="#3f4d27" stroke="#65a30d" stroke-width="1"/>
+                <text x="67" y="25.5" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">#6 BARRA FIXA</text>
+                <text x="300" y="25" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">6–12 REPS × 3</text>
+                <line x1="160" y1="36" x2="160" y2="142" stroke="#475569" stroke-width="1.5"/>
+                <!-- Esquerda: Dead Hang -->
+                <line x1="35" y1="45" x2="135" y2="45" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <path d="M72 45 L76 74 M98 45 L94 74" stroke="#e2a578" stroke-width="6.5" stroke-linecap="round"/>
+                <circle cx="85" cy="66" r="7.5" fill="#e2a578"/>
+                <rect x="74" y="74" width="22" height="32" rx="6" fill="#26303f"/>
+                <path d="M79 106 L79 134 M91 106 L91 134" stroke="#1e293b" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M55 96 L55 68 M50 74 L55 68 L60 74" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Direita: Queixo acima da barra -->
+                <line x1="185" y1="58" x2="285" y2="58" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="235" cy="48" r="7.5" fill="#e2a578"/>
+                <path d="M216 58 L214 72 L224 64 M254 58 L256 72 L246 64" stroke="#e2a578" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <rect x="224" y="58" width="22" height="32" rx="6" fill="#26303f"/>
+                <path d="M229 90 L229 120 M241 90 L241 120" stroke="#1e293b" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M270 100 Q276 85 274 70 M269 75 L274 70 L279 75" stroke="#4ade80" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>`
       },
       {
         id: 'airsquats',
         badgeRef: '#8 AIR SQUATS',
-        name: '2. Air Squats (Agachamento)',
+        name: '3. Air Squats (Agachamento)',
         cue: 'Agache quebrando a paralela com braços estendidos à frente para equilíbrio e suba ereto (15–20 reps).',
         svg: `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
-                <rect width="320" height="150" fill="#090d16"/>
-                <line x1="25" y1="132" x2="295" y2="132" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-                <!-- Badge Referência Pôster -->
-                <rect x="14" y="12" width="96" height="20" rx="4" fill="#3f4d27"/>
-                <text x="62" y="25" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">#8 AIR SQUATS</text>
-                <text x="295" y="25" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end" font-family="sans-serif">15–20 REPS × 3</text>
-                <!-- Figura Agachada (Pôster #8) -->
-                <!-- Perna e tênis -->
-                <path d="M162 128 L166 95 L134 94" stroke="#1e293b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <ellipse cx="167" cy="129" rx="10" ry="4" fill="#cbd5e1"/>
-                <!-- Tronco Oliva inclinado -->
-                <path d="M135 92 L152 54" stroke="#4d5d30" stroke-width="17" stroke-linecap="round" fill="none"/>
-                <!-- Braços estendidos à frente -->
-                <path d="M152 56 L205 56" stroke="#d6a37a" stroke-width="8" stroke-linecap="round" fill="none"/>
-                <!-- Cabeça -->
-                <circle cx="156" cy="39" r="10" fill="#d6a37a"/>
-                <path d="M148 35 Q156 26 165 35" stroke="#1e293b" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <!-- Seta vertical -->
-                <path d="M108 60 L108 92 M103 87 L108 92 L113 87 M103 65 L108 60 L113 65" stroke="#84cc16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <rect width="320" height="150" fill="#1e242b"/>
+                <line x1="20" y1="133" x2="300" y2="133" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                <rect x="12" y="10" width="108" height="22" rx="6" fill="#3f4d27" stroke="#65a30d" stroke-width="1"/>
+                <text x="66" y="25.5" fill="#f8fafc" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">#8 AIR SQUATS</text>
+                <text x="300" y="25" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">15–20 REPS × 3</text>
+                <!-- Fase 1 (Esquerda): Em pé -->
+                <circle cx="80" cy="46" r="8.5" fill="#e2a578"/>
+                <rect x="70" y="56" width="20" height="36" rx="6" fill="#475569"/>
+                <path d="M75 92 L75 129 M85 92 L85 129" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+                <path d="M98 76 Q102 92 98 106" stroke="#38bdf8" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <!-- Fase 2 (Direita): Agachamento profundo -->
+                <path d="M188 100 L224 106 L222 129" stroke="#1e293b" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M188 100 L202 64" stroke="#475569" stroke-width="16" stroke-linecap="round"/>
+                <path d="M202 66 L254 66" stroke="#e2a578" stroke-width="7.5" stroke-linecap="round"/>
+                <circle cx="206" cy="51" r="8.5" fill="#e2a578"/>
+                <path d="M166 74 L166 102 M161 96 L166 102 L171 96" stroke="#fb923c" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M226 56 L252 56 M246 51 L252 56 L246 61" stroke="#fb923c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>`
       },
       {
         id: 'burpees',
         badgeRef: '#9 BURPEES',
-        name: '3. Burpees (Flexão + Salto)',
-        cue: 'Agache, jogue os pés para trás em flexão completa, recolha e salte estendendo os braços (8–12 reps).',
+        name: '4. Burpees (Flexão + Salto)',
+        cue: 'Agache, jogue os pés para trás em prancha/flexão, recolha e salte estendendo os braços (8–12 reps).',
         svg: `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
-                <rect width="320" height="150" fill="#090d16"/>
-                <line x1="20" y1="132" x2="300" y2="132" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-                <!-- Badge Referência Pôster -->
-                <rect x="14" y="12" width="84" height="20" rx="4" fill="#3f4d27"/>
-                <text x="56" y="25" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">#9 BURPEES</text>
-                <text x="295" y="25" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end" font-family="sans-serif">8–12 REPS × 3</text>
-                <!-- Fase 1: Solo / Flexão -->
-                <path d="M40 128 L92 114" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
-                <path d="M92 114 L142 100" stroke="#4d5d30" stroke-width="14" stroke-linecap="round"/>
-                <path d="M138 103 L142 128" stroke="#d6a37a" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="154" cy="95" r="8" fill="#d6a37a"/>
-                <!-- Seta transição -->
-                <path d="M174 98 Q192 85 205 68 M199 68 L205 68 L205 74" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                <!-- Fase 2: Salto Vertical -->
-                <path d="M234 76 L234 106" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
-                <path d="M234 46 L234 76" stroke="#4d5d30" stroke-width="15" stroke-linecap="round"/>
-                <path d="M234 48 L226 22 M234 48 L242 22" stroke="#d6a37a" stroke-width="6.5" stroke-linecap="round"/>
-                <circle cx="234" cy="34" r="8.5" fill="#d6a37a"/>
+                <rect width="320" height="150" fill="#1e242b"/>
+                <line x1="20" y1="132" x2="300" y2="132" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                <rect x="12" y="10" width="88" height="22" rx="6" fill="#3f4d27" stroke="#65a30d" stroke-width="1"/>
+                <text x="56" y="25.5" fill="#f8fafc" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">#9 BURPEES</text>
+                <text x="300" y="25" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">8–12 REPS × 3</text>
+                <!-- Fase 1: Agachando -->
+                <circle cx="52" cy="64" r="7.5" fill="#e2a578"/>
+                <path d="M48 73 L44 98 L56 112 L52 129" stroke="#26303f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <path d="M72 78 Q92 84 102 98 M96 97 L102 98 L102 92" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 3" fill="none"/>
+                <!-- Fase 2: Prancha no solo -->
+                <path d="M110 127 L154 114" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+                <path d="M152 114 L194 101" stroke="#26303f" stroke-width="13" stroke-linecap="round"/>
+                <path d="M190 104 L196 128" stroke="#e2a578" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="206" cy="96" r="7.5" fill="#e2a578"/>
+                <path d="M218 88 Q232 68 246 58 M240 57 L246 58 L245 64" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+                <!-- Fase 3: Salto vertical -->
+                <path d="M266 78 L266 108" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+                <path d="M266 50 L266 78" stroke="#26303f" stroke-width="13" stroke-linecap="round"/>
+                <path d="M266 52 L258 26 M266 52 L274 26" stroke="#e2a578" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="266" cy="39" r="7.5" fill="#e2a578"/>
+                <path d="M288 105 L288 64 M284 70 L288 64 L292 70" stroke="#94a3b8" stroke-width="2" fill="none"/>
               </svg>`
       },
       {
         id: 'plank',
         badgeRef: '#4 PLANK HOLD',
-        name: '4. Plank Hold (Prancha Isométrica)',
+        name: '5. Plank Hold (Prancha Isométrica)',
         cue: 'Apoie os antebraços, mantenha o corpo perfeitamente alinhado e contraia abdômen e glúteos (30–45s).',
         svg: `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
-                <rect width="320" height="150" fill="#090d16"/>
-                <line x1="25" y1="125" x2="295" y2="125" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-                <!-- Badge Referência Pôster -->
-                <rect x="14" y="12" width="102" height="20" rx="4" fill="#3f4d27"/>
-                <text x="65" y="25" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">#4 PLANK HOLD</text>
-                <text x="295" y="25" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end" font-family="sans-serif">HOLD 30–45 SEC</text>
-                <!-- Linha de alinhamento tático -->
-                <line x1="52" y1="74" x2="245" y2="74" stroke="#84cc16" stroke-width="1.5" stroke-dasharray="5 5"/>
-                <!-- Figura em Prancha (Pôster #4) -->
-                <path d="M55 121 L135 104" stroke="#1e293b" stroke-width="11" stroke-linecap="round"/>
-                <ellipse cx="55" cy="120" rx="7" ry="4" fill="#cbd5e1"/>
-                <path d="M135 104 L215 92" stroke="#4d5d30" stroke-width="17" stroke-linecap="round"/>
-                <!-- Antebraço apoiado no chão -->
-                <path d="M212 94 L212 121 L238 121" stroke="#d6a37a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <circle cx="232" cy="88" r="10" fill="#d6a37a"/>
-                <path d="M225 83 Q233 75 241 84" stroke="#1e293b" stroke-width="5" stroke-linecap="round" fill="none"/>
+                <rect width="320" height="150" fill="#1e242b"/>
+                <line x1="20" y1="128" x2="300" y2="128" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                <rect x="12" y="10" width="112" height="22" rx="6" fill="#3f4d27" stroke="#65a30d" stroke-width="1"/>
+                <text x="68" y="25.5" fill="#f8fafc" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">#4 PLANK HOLD</text>
+                <text x="300" y="25" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">HOLD 30–45 SEC</text>
+                <!-- Tapete -->
+                <rect x="42" y="122" width="236" height="6" rx="3" fill="#0f172a"/>
+                <!-- Pernas -->
+                <path d="M62 118 L142 100" stroke="#475569" stroke-width="11" stroke-linecap="round"/>
+                <!-- Tronco -->
+                <path d="M140 100 L214 90" stroke="#0d9488" stroke-width="16" stroke-linecap="round"/>
+                <!-- Linha de alinhamento postural (azul -> verde) -->
+                <line x1="62" y1="118" x2="214" y2="90" stroke="#4ade80" stroke-width="2.2"/>
+                <circle cx="102" cy="109" r="3" fill="#38bdf8"/>
+                <circle cx="142" cy="100" r="3" fill="#4ade80"/>
+                <circle cx="214" cy="90" r="3" fill="#4ade80"/>
+                <!-- Antebraço apoiado -->
+                <path d="M214 90 L214 118 L242 118" stroke="#e2a578" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <circle cx="234" cy="88" r="9.5" fill="#e2a578"/>
+                <!-- Seta superior de alinhamento -->
+                <path d="M135 76 Q175 68 212 75 M206 71 L212 75 L206 79" stroke="#4ade80" stroke-width="2" fill="none" stroke-linecap="round"/>
               </svg>`
       },
       {
         id: 'situps',
         badgeRef: '#20 SIT-UPS',
-        name: '5. Sit-Ups (Abdominal Completo)',
-        cue: 'Joelhos flexionados, suba o tronco completamente até a vertical e desça com controle (15–20 reps).',
+        name: '6. Sit-Ups (Abdominal Completo)',
+        cue: 'Joelhos flexionados, suba o tronco completamente e desça com controle sem puxar o pescoço (15–20 reps).',
         svg: `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
-                <rect width="320" height="150" fill="#090d16"/>
-                <line x1="25" y1="128" x2="295" y2="128" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
-                <!-- Badge Referência Pôster -->
-                <rect x="14" y="12" width="88" height="20" rx="4" fill="#3f4d27"/>
-                <text x="58" y="25" fill="#f8fafc" font-size="10" font-weight="800" text-anchor="middle" font-family="sans-serif">#20 SIT-UPS</text>
-                <text x="295" y="25" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="end" font-family="sans-serif">15–20 REPS × 3</text>
-                <!-- Pernas flexionadas (Pôster #20) -->
-                <path d="M148 122 L185 88 L218 123" stroke="#1e293b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <ellipse cx="222" cy="124" rx="9" ry="4" fill="#cbd5e1"/>
+                <rect width="320" height="150" fill="#1e242b"/>
+                <line x1="20" y1="130" x2="300" y2="130" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                <rect x="12" y="10" width="94" height="22" rx="6" fill="#3f4d27" stroke="#65a30d" stroke-width="1"/>
+                <text x="59" y="25.5" fill="#f8fafc" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">#20 SIT-UPS</text>
+                <text x="300" y="25" fill="#cbd5e1" font-size="10" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">15–20 REPS × 3</text>
+                <!-- Tapete -->
+                <rect x="55" y="124" width="210" height="6" rx="3" fill="#0f172a"/>
+                <!-- Pernas flexionadas -->
+                <path d="M148 120 L188 86 L220 121" stroke="#475569" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                 <!-- Tronco elevado -->
-                <path d="M148 120 L122 82" stroke="#4d5d30" stroke-width="17" stroke-linecap="round"/>
+                <path d="M148 118 L122 76" stroke="#0d9488" stroke-width="16" stroke-linecap="round"/>
+                <!-- Linha tracejada postural -->
+                <line x1="116" y1="62" x2="148" y2="118" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
+                <line x1="148" y1="118" x2="188" y2="86" stroke="#4ade80" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="188" cy="86" r="3.5" fill="#4ade80"/>
                 <!-- Braços atrás da cabeça -->
-                <path d="M124 82 L110 68 L118 62" stroke="#d6a37a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                <circle cx="115" cy="68" r="9.5" fill="#d6a37a"/>
-                <!-- Seta curva de subida -->
-                <path d="M84 108 Q86 80 102 68 M96 67 L102 68 L100 74" stroke="#84cc16" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M124 76 L112 60 L122 54" stroke="#e2a578" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                <circle cx="120" cy="60" r="9" fill="#e2a578"/>
+                <!-- Setas curvas de movimento -->
+                <path d="M196 64 Q174 44 146 46 M152 42 L146 46 L151 51" stroke="#38bdf8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <path d="M92 114 Q84 94 84 74 M80 80 L84 74 L89 79" stroke="#38bdf8" stroke-width="2.2" fill="none" stroke-linecap="round"/>
               </svg>`
       }
     ];
 
-    // Monta a linha do tempo completa de 15 minutos (30 etapas: 15 execuções + 15 pausas)
+    // Monta a linha do tempo completa de 18 minutos (36 etapas: 18 execuções + 18 pausas)
     function buildWorkoutSteps() {
       const steps = [];
       const totalCycles = 3;
@@ -432,8 +501,9 @@
               : `Respire fundo e prepare-se para: ${nextEx.name}`,
             svg: isLastStep
               ? `<svg viewBox="0 0 320 150" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
-                   <circle cx="160" cy="75" r="32" fill="none" stroke="#84cc16" stroke-width="3" stroke-dasharray="6 4"/>
-                   <path d="M148 75 L156 83 L174 65" fill="none" stroke="#84cc16" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                   <rect width="320" height="150" fill="#1e242b"/>
+                   <circle cx="160" cy="75" r="32" fill="none" stroke="#4ade80" stroke-width="3" stroke-dasharray="6 4"/>
+                   <path d="M148 75 L156 83 L174 65" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                  </svg>`
               : nextEx.svg,
             duration: 20
@@ -444,7 +514,7 @@
     }
 
     const WORKOUT_STEPS = buildWorkoutSteps();
-    const TOTAL_WORKOUT_SECONDS = WORKOUT_STEPS.reduce((acc, s) => acc + s.duration, 0); // 900s = 15:00
+    const TOTAL_WORKOUT_SECONDS = WORKOUT_STEPS.reduce((acc, s) => acc + s.duration, 0); // 1.080s = 18:00
 
     // Estado da Aplicação
     let currentStepIndex = 0;
@@ -453,6 +523,7 @@
     let timerInterval = null;
     let audioReady = false;
     let synth = null;
+    let currentTheme = 'dark'; // 'dark' | 'pink'
 
     // Elementos do DOM
     const elTimerDisplay = document.getElementById('timer-display');
@@ -471,14 +542,44 @@
     const elIconPause = document.getElementById('icon-pause');
     const elTimelineList = document.getElementById('timeline-list');
 
+    // Gerenciamento de Tema (Dark Original <-> Claro em Tons de Rosa)
+    function applyTheme(theme) {
+      currentTheme = theme;
+      const htmlEl = document.documentElement;
+      const metaTheme = document.getElementById('meta-theme-color');
+      const iconLight = document.getElementById('icon-theme-light');
+      const iconDark = document.getElementById('icon-theme-dark');
+
+      if (theme === 'pink') {
+        htmlEl.classList.remove('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#fff1f2');
+        iconLight.classList.add('hidden');
+        iconDark.classList.remove('hidden');
+      } else {
+        htmlEl.classList.add('dark');
+        if (metaTheme) metaTheme.setAttribute('content', '#0f172a');
+        iconLight.classList.remove('hidden');
+        iconDark.classList.add('hidden');
+      }
+
+      localStorage.setItem('mil_calisthenics_theme', theme);
+      renderUI();
+    }
+
+    function toggleTheme() {
+      const nextTheme = currentTheme === 'dark' ? 'pink' : 'dark';
+      applyTheme(nextTheme);
+      showToast(nextTheme === 'pink' ? 'Tema Claro Rosa ativado 🌸' : 'Tema Dark Tático ativado 🛡️', 'info');
+    }
+
     // Sistema de Toast (Mensagens visuais sem alert())
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
       const colors = {
-        success: 'bg-lime-950/95 border-lime-500 text-lime-200',
-        warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
-        info: 'bg-slate-900/95 border-slate-600 text-slate-100'
+        success: 'bg-pink-50 border-pink-400 text-pink-900 dark:bg-lime-950/95 dark:border-lime-500 dark:text-lime-200',
+        warning: 'bg-rose-50 border-rose-400 text-rose-900 dark:bg-amber-950/95 dark:border-amber-500 dark:text-amber-200',
+        info: 'bg-white border-pink-300 text-rose-950 dark:bg-slate-900/95 dark:border-slate-600 dark:text-slate-100'
       };
       toast.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
       toast.textContent = message;
@@ -559,13 +660,13 @@
       elExerciseTitle.textContent = step.title;
       elExerciseCue.textContent = step.cue;
 
-      // Renderiza ilustração vetorial nítida e offline-first baseada no pôster militar
+      // Renderiza ilustração vetorial do exercício atual no visor central
       const isRestPreview = step.type === 'REST' && currentStepIndex < WORKOUT_STEPS.length - 1;
       elExerciseIllustration.innerHTML = `
-        <div class="w-full h-full flex items-center justify-center ${isRestPreview ? 'opacity-65' : 'opacity-100'} transition-opacity duration-300">
+        <div class="w-full h-full flex items-center justify-center ${isRestPreview ? 'opacity-70' : 'opacity-100'} transition-opacity duration-300">
           ${step.svg}
         </div>
-        ${isRestPreview ? '<span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-md bg-slate-950/90 border border-amber-500/50 text-[10px] font-bold text-amber-400 uppercase tracking-wider">Próximo Exercício</span>' : ''}
+        ${isRestPreview ? '<span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-md bg-white/95 dark:bg-slate-950/90 border border-rose-300 dark:border-amber-500/50 text-[10px] font-bold text-rose-600 dark:text-amber-400 uppercase tracking-wider">Próximo Exercício</span>' : ''}
       `;
 
       elRoundIndicator.textContent = `CICLO ${step.cycle} DE ${step.totalCycles}`;
@@ -577,25 +678,23 @@
 
       if (step.type === 'WORK') {
         elPhaseBadge.textContent = isRunning ? 'EXECUÇÃO INTENSA (40S)' : 'PRONTO • EXECUÇÃO';
-        elPhaseBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-lime-500/15 text-lime-400 border border-lime-500/30 mb-3';
+        elPhaseBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-pink-500/15 text-pink-600 border border-pink-300 dark:bg-lime-500/15 dark:text-lime-400 dark:border-lime-500/30 mb-3';
         elWorkoutCard.classList.remove('timer-glow-rest');
         elWorkoutCard.classList.add('timer-glow-work');
-        elProgressBar.classList.remove('bg-amber-500');
-        elProgressBar.classList.add('bg-lime-500');
+        elProgressBar.className = 'h-full bg-pink-500 dark:bg-lime-500 transition-all duration-500 rounded-full';
       } else {
         elPhaseBadge.textContent = 'PAUSA TÁTICA (20S)';
-        elPhaseBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 mb-3';
+        elPhaseBadge.className = 'px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500/15 text-rose-600 border border-rose-300 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30 mb-3';
         elWorkoutCard.classList.remove('timer-glow-work');
         elWorkoutCard.classList.add('timer-glow-rest');
-        elProgressBar.classList.remove('bg-lime-500');
-        elProgressBar.classList.add('bg-amber-500');
+        elProgressBar.className = 'h-full bg-rose-400 dark:bg-amber-500 transition-all duration-500 rounded-full';
       }
 
       if (nextStep) {
-        const nextColor = nextStep.type === 'WORK' ? 'text-lime-400' : 'text-amber-400';
+        const nextColor = nextStep.type === 'WORK' ? 'text-pink-600 dark:text-lime-400' : 'text-rose-500 dark:text-amber-400';
         elNextUpText.innerHTML = `A seguir: <span class="${nextColor} font-semibold">${nextStep.title} (${nextStep.duration}s)</span>`;
       } else {
-        elNextUpText.innerHTML = `<span class="text-lime-400 font-semibold">Última etapa do treino!</span>`;
+        elNextUpText.innerHTML = `<span class="text-pink-600 dark:text-lime-400 font-semibold">Última etapa do treino!</span>`;
       }
 
       // Botão Play/Pause
@@ -603,14 +702,12 @@
         elIconPlay.classList.add('hidden');
         elIconPause.classList.remove('hidden');
         elBtnStartLabel.textContent = 'PAUSAR';
-        elBtnStartPause.classList.remove('bg-lime-600', 'hover:bg-lime-500');
-        elBtnStartPause.classList.add('bg-amber-500', 'hover:bg-amber-400');
+        elBtnStartPause.className = 'col-span-2 py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-400 dark:bg-amber-500 dark:hover:bg-amber-400 active:scale-95 text-white dark:text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-rose-500/25 dark:shadow-amber-500/25 transition';
       } else {
         elIconPlay.classList.remove('hidden');
         elIconPause.classList.add('hidden');
-        elBtnStartLabel.textContent = currentStepIndex === 0 && timeLeftInStep === WORKOUT_STEPS[0].duration ? 'INICIAR 15 MIN' : 'CONTINUAR';
-        elBtnStartPause.classList.remove('bg-amber-500', 'hover:bg-amber-400');
-        elBtnStartPause.classList.add('bg-lime-600', 'hover:bg-lime-500');
+        elBtnStartLabel.textContent = currentStepIndex === 0 && timeLeftInStep === WORKOUT_STEPS[0].duration ? 'INICIAR 18 MIN' : 'CONTINUAR';
+        elBtnStartPause.className = 'col-span-2 py-3.5 rounded-2xl bg-pink-600 hover:bg-pink-500 dark:bg-lime-600 dark:hover:bg-lime-500 active:scale-95 text-white dark:text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-pink-500/25 dark:shadow-lime-600/25 transition';
       }
 
       renderTimeline();
@@ -620,39 +717,39 @@
     function renderTimeline() {
       elTimelineList.innerHTML = '';
       WORKOUT_STEPS.forEach((step, idx) => {
-        if (step.type === 'REST') return; // Mostra as 15 estações principais de forma limpa
+        if (step.type === 'REST') return; // Mostra as 18 estações principais
         const isCurrent = idx === currentStepIndex || idx + 1 === currentStepIndex;
         const isDone = idx + 1 < currentStepIndex;
 
         const row = document.createElement('div');
         row.className = `flex items-center justify-between px-3 py-2 rounded-xl border text-xs transition ${
           isCurrent
-            ? 'bg-lime-500/15 border-lime-500/50 text-white font-bold'
+            ? 'bg-pink-500/15 border-pink-400 text-rose-950 font-bold dark:bg-lime-500/15 dark:border-lime-500/50 dark:text-white'
             : isDone
-            ? 'bg-slate-950/50 border-slate-800/50 text-slate-500 line-through'
-            : 'bg-slate-950 border-slate-800/80 text-slate-300'
+            ? 'bg-rose-50/50 border-rose-100 text-rose-400 line-through dark:bg-slate-950/50 dark:border-slate-800/50 dark:text-slate-500'
+            : 'bg-rose-50/70 border-rose-200/80 text-rose-800 dark:bg-slate-950 dark:border-slate-800/80 dark:text-slate-300'
         }`;
 
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-12 h-7 rounded-md overflow-hidden bg-slate-900 border border-slate-700/80 shrink-0 flex items-center justify-center">
+            <div class="w-12 h-7 rounded-md overflow-hidden bg-slate-900 border border-rose-300 dark:border-slate-700/80 shrink-0 flex items-center justify-center">
               ${step.svg}
             </div>
-            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400 shrink-0">C${step.cycle}</span>
+            <span class="px-1.5 py-0.5 rounded bg-rose-200/70 dark:bg-slate-800 text-[10px] font-mono text-rose-700 dark:text-slate-400 shrink-0">C${step.cycle}</span>
             <span class="truncate">${step.title}</span>
           </div>
-          <span class="font-mono text-[11px] shrink-0 ml-2 ${isCurrent ? 'text-lime-400' : 'text-slate-400'}">40s / 20s</span>
+          <span class="font-mono text-[11px] shrink-0 ml-2 ${isCurrent ? 'text-pink-600 dark:text-lime-400' : 'text-rose-500 dark:text-slate-400'}">40s / 20s</span>
         `;
         elTimelineList.appendChild(row);
       });
     }
 
-    // Finalização do Treino de 15 Minutos
+    // Finalização do Treino de 18 Minutos
     function completeWorkout() {
       pauseTimer();
       playCueSound('finish');
       updateStreak();
-      showToast('Missão Cumprida! Rotina de 15 minutos concluída.', 'success');
+      showToast('Missão Cumprida! Rotina de 18 minutos concluída.', 'success');
       currentStepIndex = 0;
       timeLeftInStep = WORKOUT_STEPS[0].duration;
       renderUI();
@@ -667,7 +764,6 @@
         }
         renderUI();
       } else {
-        // Avança para próxima etapa
         if (currentStepIndex < WORKOUT_STEPS.length - 1) {
           currentStepIndex++;
           const next = WORKOUT_STEPS[currentStepIndex];
@@ -701,7 +797,7 @@
       currentStepIndex = 0;
       timeLeftInStep = WORKOUT_STEPS[0].duration;
       renderUI();
-      showToast('Cronômetro zerado para 15:00.', 'info');
+      showToast('Cronômetro zerado para 18:00.', 'info');
     }
 
     function skipStep() {
@@ -766,7 +862,7 @@
         try {
           const perm = await Notification.requestPermission();
           if (perm === 'granted') {
-            new Notification('Calistenia Militar 15 Min', {
+            new Notification('Calistenia Militar 18 Min', {
               body: `Lembrete configurado para ${chosenTime} todos os dias!`,
             });
             showToast(`Notificação ativada para ${chosenTime}!`, 'success');
@@ -782,7 +878,6 @@
       closeModal();
     }
 
-    // Gera arquivo .ICS recorrente diário (funciona offline em qualquer Android/iPhone)
     function downloadDailyCalendarAlarm() {
       const chosenTime = elTimeInput.value || '07:00';
       const [hh, mm] = chosenTime.split(':');
@@ -792,26 +887,26 @@
       const dd = String(now.getDate()).padStart(2, '0');
 
       const dtStart = `${yyyy}${mo}${dd}T${hh}${mm}00`;
-      const endHour = String((parseInt(hh, 10) + (parseInt(mm, 10) + 15 >= 60 ? 1 : 0)) % 24).padStart(2, '0');
-      const endMin = String((parseInt(mm, 10) + 15) % 60).padStart(2, '0');
+      const endHour = String((parseInt(hh, 10) + (parseInt(mm, 10) + 18 >= 60 ? 1 : 0)) % 24).padStart(2, '0');
+      const endMin = String((parseInt(mm, 10) + 18) % 60).padStart(2, '0');
       const dtEnd = `${yyyy}${mo}${dd}T${endHour}${endMin}00`;
 
       const icsContent = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//Calistenia Militar 15 Min//PT-BR',
+        'PRODID:-//Calistenia Militar 18 Min//PT-BR',
         'BEGIN:VEVENT',
-        `UID:calistenia-militar-15min-${Date.now()}@app.local`,
+        `UID:calistenia-militar-18min-${Date.now()}@app.local`,
         `DTSTAMP:${yyyy}${mo}${dd}T000000Z`,
         `DTSTART:${dtStart}`,
         `DTEND:${dtEnd}`,
         'RRULE:FREQ=DAILY',
-        'SUMMARY:🔥 Treino Calistenia Militar (15 Min)',
-        'DESCRIPTION:Hora da sua rotina diária de 15 minutos: Flexão, Barra Fixa, Agachamento, Burpee e Prancha (3 ciclos de 40s treino / 20s pausa).',
+        'SUMMARY:🔥 Treino Calistenia Militar (18 Min)',
+        'DESCRIPTION:Hora da sua rotina diária de 18 minutos: Flexão, Barra Fixa, Agachamento, Burpee, Prancha e Abdominal (3 ciclos de 40s treino / 20s pausa).',
         'BEGIN:VALARM',
         'TRIGGER:-PT0M',
         'ACTION:DISPLAY',
-        'DESCRIPTION:Hora do Treino Militar de 15 Minutos!',
+        'DESCRIPTION:Hora do Treino Militar de 18 Minutos!',
         'END:VALARM',
         'END:VEVENT',
         'END:VCALENDAR'
@@ -844,10 +939,10 @@
       if (currentHM === savedTime && !sessionStorage.getItem(todayKey)) {
         sessionStorage.setItem(todayKey, '1');
         playCueSound('work');
-        showToast('⏰ HORA DO TREINO! Rotina Militar de 15 Minutos.', 'warning');
+        showToast('⏰ HORA DO TREINO! Rotina Militar de 18 Minutos.', 'warning');
         if ('Notification' in window && Notification.permission === 'granted') {
           new Notification('⏰ Hora da Calistenia Militar!', {
-            body: 'Sua rotina diária de 15 minutos começa agora.'
+            body: 'Sua rotina diária de 18 minutos começa agora.'
           });
         }
       }
@@ -856,8 +951,8 @@
     // Registro de Manifest Dinâmico para instalação como App (PWA)
     function setupPWAManifest() {
       const manifest = {
-        name: 'Calistenia Militar 15 Min',
-        short_name: 'Calistenia 15m',
+        name: 'Calistenia Militar 18 Min',
+        short_name: 'Calistenia 18m',
         start_url: '.',
         display: 'standalone',
         background_color: '#090d16',
@@ -881,6 +976,7 @@
     elBtnStartPause.addEventListener('click', () => (isRunning ? pauseTimer() : startTimer()));
     document.getElementById('btn-reset').addEventListener('click', resetTimer);
     document.getElementById('btn-skip').addEventListener('click', skipStep);
+    document.getElementById('btn-toggle-theme').addEventListener('click', toggleTheme);
     document.getElementById('btn-open-reminder').addEventListener('click', openModal);
     document.getElementById('btn-quick-reminder').addEventListener('click', openModal);
     document.getElementById('btn-close-modal').addEventListener('click', closeModal);
@@ -892,7 +988,8 @@
       setupPWAManifest();
       loadStreak();
       loadReminderSettings();
-      renderUI();
+      const savedTheme = localStorage.getItem('mil_calisthenics_theme') || 'dark';
+      applyTheme(savedTheme);
     });
   </script>
 </body>
